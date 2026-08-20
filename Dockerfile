@@ -1,16 +1,21 @@
-FROM node:notfound
+# Use lightweight official Node.js base image
+FROM node:18-alpine
 
-# Copy files first, then change directory
+# Set working directory inside container
+WORKDIR /app
+
+# Copy dependency definitions first to optimize layer caching
+COPY package*.json ./
+
+# Install production dependencies cleanly using package-lock.json
+RUN npm ci --omit=dev
+
+# Copy application source code
 COPY . .
-WORKDIR /wrong
 
-# Broken dependency installation
-RUN npm install package-lock.json
-
-# Copying a folder that doesn't exist in the project
-COPY missing-folder ./missing-folder
-
+# Expose application port
 EXPOSE 8080
 
-# Incorrect startup command
-CMD ["npm", "run", "production"]
+# Define runtime startup command matching package.json
+CMD ["npm", "start"]
+
