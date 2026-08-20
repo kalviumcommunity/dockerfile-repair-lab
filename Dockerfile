@@ -1,16 +1,11 @@
-FROM node:notfound
+FROM node:20
 
-# Copy files first, then change directory
+
+WORKDIR /app
 COPY . .
-WORKDIR /wrong
 
-# Broken dependency installation
-RUN npm install package-lock.json
-
-# Copying a folder that doesn't exist in the project
-COPY missing-folder ./missing-folder
+RUN npm install 
 
 EXPOSE 8080
 
-# Incorrect startup command
-CMD ["npm", "run", "production"]
+CMD ["npm", "start"]
