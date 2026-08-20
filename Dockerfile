@@ -1,16 +1,18 @@
-FROM node:notfound
+
+FROM node:22-alpine
+
+WORKDIR /app
 
 # Copy files first, then change directory
-COPY . .
-WORKDIR /wrong
+COPY package*.json ./
 
 # Broken dependency installation
-RUN npm install package-lock.json
+RUN npm ci
 
 # Copying a folder that doesn't exist in the project
-COPY missing-folder ./missing-folder
+COPY . .
 
 EXPOSE 8080
 
-# Incorrect startup command
-CMD ["npm", "run", "production"]
+# Incorrect startup commanand
+CMD ["npm", "start"]
