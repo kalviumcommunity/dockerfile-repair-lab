@@ -1,16 +1,20 @@
-FROM node:notfound
+# Use a valid and lightweight base image
+FROM node:18-alpine
 
-# Copy files first, then change directory
+# Set working directory before copying files
+WORKDIR /usr/src/app
+
+# Copy dependency manifests first to leverage Docker layer caching
+COPY package*.json ./
+
+# Install dependencies cleanly
+RUN npm install
+
+# Copy application source code
 COPY . .
-WORKDIR /wrong
 
-# Broken dependency installation
-RUN npm install package-lock.json
-
-# Copying a folder that doesn't exist in the project
-COPY missing-folder ./missing-folder
-
+# Expose application port
 EXPOSE 8080
 
-# Incorrect startup command
-CMD ["npm", "run", "production"]
+# Run the correct startup command
+CMD ["npm", "start"]
