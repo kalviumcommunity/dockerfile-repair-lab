@@ -1,16 +1,20 @@
-FROM node:notfound
+# Use a lightweight official Node.js base image
+FROM node:20-alpine
 
-# Copy files first, then change directory
+# Set the working directory
+WORKDIR /app
+
+# Copy dependency manifests first to optimize Docker layer caching
+COPY package.json package-lock.json ./
+
+# Install application dependencies
+RUN npm ci
+
+# Copy remaining application source code
 COPY . .
-WORKDIR /wrong
 
-# Broken dependency installation
-RUN npm install package-lock.json
-
-# Copying a folder that doesn't exist in the project
-COPY missing-folder ./missing-folder
-
+# Expose port 8080
 EXPOSE 8080
 
-# Incorrect startup command
-CMD ["npm", "run", "production"]
+# Correct startup command matching package.json ("start": "node app.js")
+CMD ["npm", "start"]
