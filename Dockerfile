@@ -1,16 +1,19 @@
-FROM node:notfound
+FROM node:18-alpine
 
-# Copy files first, then change directory
+# Set working directory
+WORKDIR /app
+
+# Copy dependency manifests first for layer caching
+COPY package*.json ./
+
+# Install production dependencies
+RUN npm ci --omit=dev
+
+# Copy application source code
 COPY . .
-WORKDIR /wrong
 
-# Broken dependency installation
-RUN npm install package-lock.json
-
-# Copying a folder that doesn't exist in the project
-COPY missing-folder ./missing-folder
-
+# Expose application port
 EXPOSE 8080
 
-# Incorrect startup command
-CMD ["npm", "run", "production"]
+# Define container startup command
+CMD ["npm", "start"]
