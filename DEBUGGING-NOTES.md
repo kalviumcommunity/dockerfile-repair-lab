@@ -33,18 +33,20 @@ After that first failure is repaired, the next planted failures are the wrong wo
 - Uses `npm ci --omit=dev` for reproducible production dependency installation.
 - Adds `.dockerignore` to keep `node_modules`, `.git`, logs, and local-only files out of the build context.
 
-## Expected Validation Commands
+## Validation Evidence
 
-Commands run after repair:
+Commands run after repair on 2026-09-25:
 
 ```bash
 docker build -t app:fixed .
-docker run -p 8080:8080 app:fixed
+docker run --name dockerfile-repair-lab-fixed -p 8080:8080 app:fixed
 ```
 
 Build result:
 
 ```text
+#0 building with "desktop-linux" instance using docker driver
+...
 naming to docker.io/library/app:fixed done
 DONE
 ```
@@ -62,7 +64,12 @@ HTTP checks:
 
 ```text
 GET http://localhost:8080 -> 200
-GET http://localhost:8080/api/status -> {"status":"ok","timestamp":"2026-09-21T04:40:33.170Z","environment":"development"}
+GET http://localhost:8080/api/status -> {"status":"ok","timestamp":"2026-09-25T03:59:19.874Z","environment":"development"}
 ```
 
-The page should show the lab success screen.
+The container was stopped and removed after validation:
+
+```bash
+docker stop dockerfile-repair-lab-fixed
+docker rm dockerfile-repair-lab-fixed
+```
